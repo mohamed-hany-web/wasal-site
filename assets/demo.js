@@ -494,8 +494,8 @@
     ];
     var body =
       '<div class="card"><div class="card-head">' +
-      '<div class="toolbar" style="flex:1"><input class="search" id="orders-search" type="search" placeholder="دوّر بالكود أو الاسم أو التليفون" value="' + esc(S.search) + '">' +
-      '<button class="btn btn-primary btn-xs" data-act="new-order">' + icon("plus") + " أوردر جديد</button></div></div>" +
+      '<div class="toolbar" style="flex:1"><button class="btn btn-primary btn-xs" data-act="new-order">' + icon("plus") + " أوردر جديد</button>" +
+      '<input class="search" id="orders-search" type="search" placeholder="دوّر بالكود أو الاسم أو التليفون" value="' + esc(S.search) + '">' + "</div></div>" +
       '<div class="queue-tabs" style="margin-bottom:12px">' +
       filters.map(function (f) {
         var n = f.k === "all" ? orders.length : counts[f.k] || 0;
