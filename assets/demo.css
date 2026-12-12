@@ -1,0 +1,225 @@
+/* وصل — working demo layer (client-side only)
+   Sits on top of dash.css. Adds auth screens, modal, chart, demo bar. */
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--clay-soft);
+  border-bottom: 1px solid rgba(169, 116, 76, 0.22);
+  color: #7c532f;
+  font-size: 0.78rem;
+  padding: 7px 24px;
+}
+.demo-bar b { font-weight: 600; }
+.demo-bar .spacer { margin-inline-start: auto; }
+.demo-bar a { color: #7c532f; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- auth ---------- */
+
+.auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px 48px;
+  background:
+    radial-gradient(1200px 520px at 50% -10%, #eef3ea 0%, rgba(238, 243, 234, 0) 70%),
+    var(--paper);
+}
+.auth-wrap { width: 100%; max-width: 452px; }
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 18px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.auth-brand .mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.auth-brand .mark svg { width: 20px; height: 20px; }
+.auth-brand small { display: block; font-size: 0.7rem; font-weight: 400; color: var(--ink-3); }
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px 24px 22px;
+  box-shadow: var(--shadow-md);
+}
+.auth-card h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; }
+.auth-card > p { font-size: 0.9rem; color: var(--ink-2); margin-bottom: 18px; }
+
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 4px;
+  margin-bottom: 18px;
+}
+.auth-tabs button {
+  flex: 1;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.auth-tabs button.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+.form-grid { display: grid; gap: 12px; }
+.form-grid.two { grid-template-columns: 1fr 1fr; }
+.field input, .field select, .field textarea {
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 100%;
+}
+.field textarea { resize: vertical; min-height: 64px; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(60, 107, 86, 0.12);
+}
+.field .hint { font-size: 0.72rem; color: var(--ink-3); }
+.btn-block { width: 100%; justify-content: center; padding: 11px; font-size: 0.95rem; }
+.auth-alt {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+.auth-note { font-size: 0.74rem; color: var(--ink-3); text-align: center; margin: 14px 0 0; line-height: 1.6; }
+.form-error {
+  font-size: 0.82rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid rgba(164, 83, 63, 0.2);
+  border-radius: 9px;
+  padding: 8px 11px;
+  margin-bottom: 12px;
+}
+
+/* ---------- app extras ---------- */
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 168px;
+  padding-top: 8px;
+}
+.chart-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center; min-width: 0; }
+.chart-bar {
+  background: var(--accent);
+  opacity: 0.85;
+  border-radius: 6px 6px 3px 3px;
+  min-height: 3px;
+  transition: height 0.25s ease;
+}
+.chart-col.today .chart-bar { opacity: 1; }
+.chart-cap { font-size: 0.7rem; color: var(--ink-3); }
+.chart-val { font-size: 0.7rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.list-row:last-child { border-bottom: 0; }
+.list-row .meta { min-width: 0; }
+.list-row .meta b { display: block; font-size: 0.88rem; font-weight: 500; color: var(--ink); }
+.list-row .meta span { font-size: 0.76rem; color: var(--ink-3); }
+.list-row .spacer { margin-inline-start: auto; }
+
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(24, 35, 29, 0.32);
+  backdrop-filter: blur(2px);
+}
+.modal-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+  padding: 22px;
+}
+.modal-card h2 { font-size: 1.1rem; margin-bottom: 14px; }
+.modal-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+.avatar-menu { position: relative; }
+.avatar-menu .menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 42px;
+  min-width: 200px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  z-index: 50;
+}
+.avatar-menu .menu button {
+  display: block;
+  width: 100%;
+  text-align: start;
+  font-family: inherit;
+  font-size: 0.86rem;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.avatar-menu .menu button:hover { background: var(--surface-2); color: var(--ink); }
+.avatar-menu .menu .who {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.avatar-menu .menu .who b { display: block; font-size: 0.86rem; color: var(--ink); }
+.avatar-menu .menu .who span { font-size: 0.74rem; color: var(--ink-3); }
+
+.skeleton { color: var(--ink-3); font-size: 0.85rem; padding: 20px 0; }
+
+@media (max-width: 860px) {
+  .demo-bar { padding: 7px 14px; font-size: 0.72rem; }
+  .form-grid.two { grid-template-columns: 1fr; }
+  .auth-card { padding: 22px 18px 18px; }
+  .chart { height: 140px; gap: 6px; }
+}
