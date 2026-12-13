@@ -223,3 +223,34 @@
   .auth-card { padding: 22px 18px 18px; }
   .chart { height: 140px; gap: 6px; }
 }
+
+/* ---------- safety note + entry ---------- */
+
+.safety-note {
+  background: #fdf6ec;
+  border: 1px solid rgba(169, 116, 76, 0.28);
+  border-radius: 11px;
+  padding: 11px 13px;
+  font-size: 0.83rem;
+  line-height: 1.75;
+  color: #6f4a2a;
+  margin: 0 0 16px;
+}
+.safety-note b { display: block; font-weight: 600; color: #5f3f22; margin-bottom: 2px; }
+
+.btn-lg { padding: 14px 18px; font-size: 1rem; border-radius: 11px; }
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 12px;
+  color: var(--ink-3);
+  font-size: 0.78rem;
+}
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.profile-list { display: grid; gap: 2px; margin-bottom: 4px; }
+.profile-list .list-row { padding: 10px 0; }
+.profile-list .meta b { font-size: 0.9rem; }
+.profile-list .meta span { font-size: 0.72rem; }
