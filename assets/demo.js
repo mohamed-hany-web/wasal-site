@@ -127,7 +127,7 @@
     };
   }
 
-  var S = { user: null, email: "", data: null, route: "", modal: null, filter: "all", search: "", tab: "login", authError: "", busy: false };
+  var S = { user: null, email: "", data: null, route: "", modal: null, filter: "all", search: "", tab: "start", authError: "", busy: false };
 
   function save() {
     if (!S.email || !S.data) return;
@@ -171,27 +171,25 @@
     });
   }
 
-  function signIn(email, pass) {
+  function makeProfile(profile) {
     var users = readJSON(LS_USERS, {});
-    var u = users[email];
-    if (!u) return Promise.reject("مفيش حساب بالإيميل ده. جرّب تسجّل حساب جديد.");
-    return hash(pass, u.salt).then(function (h) {
-      if (h !== u.hash) throw "كلمة السر غلط.";
-      writeJSON(LS_SESSION, { email: email, at: Date.now() });
-      return u;
-    });
+    var n = Object.keys(users).length + 1;
+    var email = "demo-" + Math.random().toString(36).slice(2, 7) + "@example.test";
+    users[email] = {
+      email: email,
+      name: profile.name || ("تجربة " + n),
+      salt: "demo",
+      createdAt: Date.now(),
+      data: makeSeed({ name: profile.name || ("تجربة " + n), business: profile.business || ("متجر تجريبي " + n), phone: profile.phone || "01000000000" })
+    };
+    writeJSON(LS_USERS, users);
+    return users[email];
   }
 
-  function signUp(name, business, phone, email, pass) {
+  function signIn(email) {
     var users = readJSON(LS_USERS, {});
-    if (users[email]) return Promise.reject("الإيميل ده مسجّل قبل كده. سجّل دخول.");
-    var salt = uid("s");
-    return hash(pass, salt).then(function (h) {
-      users[email] = { email: email, name: name, salt: salt, hash: h, createdAt: Date.now(), data: makeSeed({ name: name, business: business, phone: phone }) };
-      writeJSON(LS_USERS, users);
-      writeJSON(LS_SESSION, { email: email, at: Date.now() });
-      return users[email];
-    });
+    if (!users[email]) return Promise.reject("الملف ده مش موجود على الجهاز ده.");
+    return Promise.resolve(users[email]);
   }
 
   function enter(u) {
@@ -286,34 +284,56 @@
   /* ---------------- auth view ---------------- */
 
   function authView() {
-    var tab = S.tab;
+    var tab = S.tab || "start";
+    var users = readJSON(LS_USERS, {});
+    var emails = Object.keys(users).sort(function (a, b) { return (users[b].createdAt || 0) - (users[a].createdAt || 0); });
+
+    var note =
+      '<div class="safety-note"><b>متكتبش بيانات حقيقية.</b> دي نسخة تجريبية شغالة في المتصفح: الأسماء والأرقام والبيانات كلها وهمية، ومتكتبش اسم عميل حقيقي ولا رقمه. مفيش سيرفر بيستقبل حاجة، وكل حاجة بتتخزن على الجهاز ده وبس.</div>';
+
+    var head = "<h1>جرّب وصل من جوّه</h1>" +
+      "<p>لوحة شغالة ببيانات جاهزة: تأكيد أوردرات، شحن، مخزن، تحليلات. دوس وادخل، من غير تسجيل ولا إيميل.</p>";
+
+    var startBlock =
+      '<button class="btn btn-primary btn-block btn-lg" data-act="demo-login">ابدأ التجربة فورًا — حساب جاهز</button>' +
+      '<div class="or"><span>أو</span></div>' +
+      '<div class="auth-alt">' +
+      '<button class="btn btn-ghost btn-block" data-act="tab" data-tab="signup">أنشئ ملف تجريبي جديد</button>' +
+      (emails.length ? '<button class="btn btn-ghost btn-block" data-act="tab" data-tab="login">الملفات المحفوظة هنا (' + emails.length + ")</button>" : "") +
+      "</div>";
+
+    var signupBlock =
+      '<form data-form="signup" class="form-grid">' +
+      '<div class="form-grid two">' +
+      '<div class="field"><label>اسمك (وهمي)</label><input name="name" value="تجربة" placeholder="اسم وهمي"></div>' +
+      '<div class="field"><label>اسم المتجر (وهمي)</label><input name="business" value="متجر تجريبي" placeholder="اسم وهمي"></div>' +
+      "</div>" +
+      '<div class="field"><label>موبايل وهمي</label><input name="phone" inputmode="tel" value="01000000000"><span class="hint">أي رقم وهمي، متكتبش رقمك.</span></div>' +
+      '<button class="btn btn-primary btn-block" type="submit">اعمل الملف وابدأ</button>' +
+      '<button class="btn btn-ghost btn-block" type="button" data-act="tab" data-tab="start">رجوع</button>' +
+      "</form>";
+
+    var loginBlock =
+      '<div class="profile-list">' +
+      emails.map(function (e) {
+        var u = users[e];
+        var d = new Date(u.createdAt || Date.now());
+        return '<div class="list-row"><div class="meta"><b>' + esc((u.data && u.data.profile && u.data.profile.business) || u.name || "ملف تجريبي") + "</b>" +
+          "<span>" + esc(e) + " · " + d.getDate() + " " + MONTHS[d.getMonth()] + "</span></div>" +
+          '<span class="spacer"></span><button class="btn btn-xs btn-primary" data-act="enter-profile" data-email="' + esc(e) + '">دخول</button>' +
+          '<button class="btn btn-xs btn-ghost" data-act="delete-profile" data-email="' + esc(e) + '">حذف</button></div>';
+      }).join("") +
+      "</div>" +
+      '<button class="btn btn-ghost btn-block" style="margin-top:14px" data-act="tab" data-tab="start">رجوع</button>';
+
     return (
       '<div class="auth"><div class="auth-wrap">' +
       '<div class="auth-brand"><span class="mark">' + icon("truck") + "</span><div>وصل<small>سيستم إدارة أوردرات الدفع عند الاستلام</small></div></div>" +
       '<div class="auth-card">' +
-      "<h1>" + (tab === "login" ? "ادخل على حسابك" : "اعمل حساب جديد") + "</h1>" +
-      "<p>" + (tab === "login" ? "سجّل دخولك وتلاقي أوردراتك زي ما سبتها." : "دقيقة واحدة وتلاقي لوحة فيها بيانات جاهزة تتحرك معاك.") + "</p>" +
-      '<div class="auth-tabs">' +
-      '<button data-act="tab" data-tab="login" class="' + (tab === "login" ? "active" : "") + '">تسجيل الدخول</button>' +
-      '<button data-act="tab" data-tab="signup" class="' + (tab === "signup" ? "active" : "") + '">حساب جديد</button>' +
-      "</div>" +
-      (S.authError ? '<div class="form-error">' + esc(S.authError) + "</div>" : "") +
-      '<form data-form="' + tab + '" class="form-grid">' +
-      (tab === "signup"
-        ? '<div class="form-grid two">' +
-          '<div class="field"><label>اسمك</label><input name="name" required autocomplete="name" placeholder="محمد"></div>' +
-          '<div class="field"><label>اسم المتجر</label><input name="business" autocomplete="organization" placeholder="نُور ستور"></div>' +
-          "</div>" +
-          '<div class="field"><label>رقم الموبايل</label><input name="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>'
-        : "") +
-      '<div class="field"><label>الإيميل</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com" value="' + (tab === "login" ? DEMO_EMAIL : "") + '"></div>' +
-      '<div class="field"><label>كلمة السر</label><input name="pass" type="password" required autocomplete="' + (tab === "login" ? "current-password" : "new-password") + '" minlength="6" placeholder="٦ حروف على الأقل" value="' + (tab === "login" ? DEMO_PASS : "") + '"><span class="hint">تتخزن في المتصفح بس، مش على أي سيرفر.</span></div>' +
-      '<button class="btn btn-primary btn-block" type="submit">' + (tab === "login" ? "دخول" : "اعمل الحساب وابدأ") + "</button>" +
-      "</form>" +
-      '<div class="auth-alt">' +
-      '<button class="btn btn-ghost btn-block" data-act="demo-login">دخول سريع بحساب تجريبي جاهز</button>' +
-      "</div>" +
-      '<p class="auth-note">دي نسخة تجريبية شغالة في المتصفح: الأوردرات والبيانات بتتحفظ على جهازك وبس، ومفيش إيميلات حقيقية بتتبعت. تقدر تمسح كل حاجة من الإعدادات في أي وقت.</p>' +
+      (tab === "start" ? head + note + startBlock : "") +
+      (tab === "signup" ? "<h1>ملف تجريبي جديد</h1><p>ملف وهمي بالكامل، وله بياناته لوحده.</p>" + note + signupBlock : "") +
+      (tab === "login" ? "<h1>الملفات على الجهاز ده</h1><p>كل ملف له بياناته لوحده، والتنقل بينهم فوري.</p>" + note + loginBlock : "") +
+      '<p class="auth-note">النسخة دي تجريبية: مفيش تسجيل حقيقي ولا كلمة سر ولا إيميلات بتتبعت. تقدر تمسح أي ملف من هنا أو من الإعدادات في أي وقت.</p>' +
       "</div></div></div>"
     );
   }
@@ -813,20 +833,6 @@
 
   /* ---------------- events ---------------- */
 
-  function handleAuth(form, data) {
-    S.authError = "";
-    var email = (data.get("email") || "").trim().toLowerCase();
-    var pass = data.get("pass") || "";
-    if (!email || !pass) { S.authError = "اكتب الإيميل وكلمة السر."; render(); return; }
-    if (pass.length < 6) { S.authError = "كلمة السر ٦ حروف على الأقل."; render(); return; }
-    S.busy = true;
-    var p = form === "signup"
-      ? signUp((data.get("name") || "صاحب المتجر").trim(), (data.get("business") || "متجري").trim(), (data.get("phone") || "").trim(), email, pass)
-      : signIn(email, pass);
-    p.then(function (u) { S.busy = false; S.authError = ""; enter(u); })
-     .catch(function (msg) { S.busy = false; S.authError = typeof msg === "string" ? msg : "حصلت مشكلة، جرّب تاني."; render(); });
-  }
-
   document.addEventListener("submit", function (e) {
     var form = e.target.closest("form[data-form]");
     if (!form) return;
@@ -834,7 +840,17 @@
     var kind = form.getAttribute("data-form");
     var data = new FormData(form);
 
-    if (kind === "login" || kind === "signup") { handleAuth(kind, data); return; }
+    if (kind === "signup") {
+      var prof = makeProfile({
+        name: (data.get("name") || "").trim(),
+        business: (data.get("business") || "").trim(),
+        phone: (data.get("phone") || "").trim()
+      });
+      writeJSON(LS_SESSION, { email: prof.email, at: Date.now() });
+      S.tab = "start";
+      enter(prof);
+      return;
+    }
 
     if (kind === "new-order") {
       var pid = data.get("productId");
@@ -929,6 +945,24 @@
       case "settings": S.menuOpen = false; go("#/settings"); break;
       case "signout": signOut(); break;
       case "tab": S.tab = el.getAttribute("data-tab"); S.authError = ""; render(); break;
+      case "enter-profile": {
+        var pe = el.getAttribute("data-email");
+        signIn(pe).then(function (u) {
+          writeJSON(LS_SESSION, { email: pe, at: Date.now() });
+          S.tab = "start";
+          enter(u);
+        }).catch(function (m) { S.authError = m; render(); });
+        break;
+      }
+      case "delete-profile": {
+        var de = el.getAttribute("data-email");
+        var us = readJSON(LS_USERS, {});
+        delete us[de];
+        writeJSON(LS_USERS, us);
+        toast("الملف اتمسح.");
+        render();
+        break;
+      }
       case "demo-login":
         S.busy = true;
         ensureDemoAccount().then(function (u) {
